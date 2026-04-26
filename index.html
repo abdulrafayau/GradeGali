@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GradeGali</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Space+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-color: #3b82f6;
+            --brand-glow: rgba(59, 130, 246, 0.4);
+            --bg-base: #030712;
+            --surface: #111827;
+            --surface-hover: #1f2937;
+            --text-pri: #f9fafb;
+            --text-sec: #9ca3af;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-bs-theme="light"] {
+            --bg-base: #f3f4f6;
+            --surface: #ffffff;
+            --surface-hover: #f9fafb;
+            --text-pri: #111827;
+            --text-sec: #4b5563;
+            --border-subtle: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-pri);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 540px;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-pri);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand-logo i {
+            color: var(--brand-color);
+        }
+
+        .theme-btn {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-pri);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .toggle-group {
+            display: flex;
+            background: var(--surface);
+            padding: 0.35rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 2rem;
+        }
+
+        .toggle-item {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-sec);
+            transition: 0.2s;
+        }
+
+        .toggle-item.active {
+            background: var(--brand-color);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--brand-glow);
+        }
+
+        .display-panel {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 1.5rem;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .score-value {
+            font-size: 5.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, var(--brand-color), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-sec);
+            font-weight: 700;
+        }
+
+        .metrics-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px dashed var(--border-subtle);
+        }
+
+        .metric-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .metric-lbl {
+            font-size: 0.75rem;
+            color: var(--text-sec);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .watermark {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-sec);
+            opacity: 0.6;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .action-tray {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-action {
+            background: var(--surface);
+            color: var(--text-pri);
+            border: 1px solid var(--border-subtle);
+            padding: 0.875rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background: var(--surface-hover);
+        }
+
+        .btn-action.primary {
+            background: var(--brand-color);
+            color: #fff;
+            border-color: var(--brand-color);
+        }
+
+        .btn-action.primary:hover {
+            box-shadow: 0 4px 20px var(--brand-glow);
+        }
+
+        .entry-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .entry-row {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .entry-row input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-pri);
+            font-weight: 600;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+        }
+
+        .input-mini {
+            background: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-pri);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            font-weight: 600;
+            text-align: center;
+            width: 70px;
+            outline: none;
+        }
+
+        .btn-del {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            padding: 0.5rem;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px dashed var(--brand-color);
+            background: transparent;
+            color: var(--brand-color);
+            font-weight: 600;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-add:hover {
+            background: var(--brand-glow);
+        }
+
+        .footer-logo {
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+        }
+
+        .logo-light { display: none; }
+        .logo-dark { display: inline-block; }
+
+        [data-bs-theme="light"] .logo-light { display: inline-block; }
+        [data-bs-theme="light"] .logo-dark { display: none; }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        .hide-in-img { transition: opacity 0.2s; }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        
+        <nav class="top-nav">
+            <a href="#" class="brand-logo">
+                <i class="fa-solid fa-shapes"></i> GradeGali
+            </a>
+            <button class="theme-btn" id="themeBtn">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </nav>
+
+        <div class="toggle-group">
+            <div class="toggle-item active" onclick="setMode('sgpa', this)">SGPA</div>
+            <div class="toggle-item" onclick="setMode('cgpa', this)">CGPA</div>
+            <div class="toggle-item" onclick="setMode('marks', this)">MARKS</div>
+        </div>
+
+        <div id="renderTarget" class="display-panel">
+            <div class="score-label" id="lblMain">Current SGPA</div>
+            <div class="score-value" id="valMain">0.00</div>
+            
+            <div class="metrics-grid">
+                <div>
+                    <div class="metric-val" id="val1">0</div>
+                    <div class="metric-lbl" id="lbl1">Credits</div>
+                </div>
+                <div>
+                    <div class="metric-val" id="val2">0.0</div>
+                    <div class="metric-lbl" id="lbl2">Points</div>
+                </div>
+            </div>
+
+            <div class="watermark">gradegali.vercel.app by Abdul Rafay</div>
+        </div>
+
+        <div class="action-tray hide-in-img">
+            <button class="btn-action primary" onclick="exportImage()">
+                <i class="fa-solid fa-download"></i> Save
+            </button>
+            <button class="btn-action" onclick="shareResult()">
+                <i class="fa-brands fa-whatsapp"></i> Share
+            </button>
+        </div>
+
+        <div id="sgpaView" class="view-section active">
+            <div class="entry-list" id="sgpaList"></div>
+            <button class="btn-add" onclick="pushSGPA()">+ Add Course</button>
+        </div>
+
+        <div id="cgpaView" class="view-section">
+            <div class="entry-list" id="cgpaList"></div>
+            <button class="btn-add" onclick="pushCGPA()">+ Add Semester</button>
+        </div>
+
+        <div id="marksView" class="view-section">
+            <div class="entry-list" id="marksList"></div>
+            <button class="btn-add" onclick="pushMarks()">+ Add Component</button>
+        </div>
+
+        <footer class="text-center mt-5">
+            <img src="logo-white.jpeg" class="footer-logo logo-dark" onerror="this.style.display='none'">
+            <img src="logo-black.jpeg" class="footer-logo logo-light" onerror="this.style.display='none'">
+            <div>
+                <a href="https://www.linkedin.com/in/abdulrafayqar/" target="_blank" class="fw-bold text-decoration-none" style="color: var(--brand-color);">
+                    Abdul Rafay <i class="fa-brands fa-linkedin"></i>
+                </a>
+            </div>
+            <div class="mt-1">
+                <a href="mailto:abdulrafaydevau@gmail.com" class="text-decoration-none" style="color: var(--text-sec); font-size: 0.875rem;">
+                    abdulrafaydevau@gmail.com
+                </a>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let mode = 'sgpa';
+
+        const grades = {
+            'A': 4.0, 'A-': 3.67, 'B+': 3.33, 'B': 3.0, 'B-': 2.67,
+            'C+': 2.33, 'C': 2.0, 'C-': 1.67, 'D+': 1.33, 'D': 1.0, 'F': 0.0
+        };
+
+        const gOpts = Object.entries(grades).map(([g]) => `<option value="${g}">${g}</option>`).join('');
+        const cOpts = [1,2,3,4].map(c => `<option value="${c}" ${c===3?'selected':''}>${c} Cr</option>`).join('');
+
+        document.getElementById('themeBtn').addEventListener('click', () => {
+            const html = document.documentElement;
+            html.setAttribute('data-bs-theme', html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        function setMode(m, el) {
+            document.querySelectorAll('.toggle-item').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
+            document.getElementById(m + 'View').classList.add('active');
+            mode = m;
+            compute();
+        }
+
+        function pushSGPA(name = '') {
+            const div = document.createElement('div');
+            div.className = 'entry-row row-sgpa';
+            div.innerHTML = `
+                <input type="text" placeholder="Course" value="${name}">
+                <select class="input-mini v-cr" onchange="compute()">${cOpts}</select>
+                <select class="input-mini v-gr" onchange="compute()"><option value="">-</option>${gOpts}</select>
+                <button class="btn-del" onclick="this.parentElement.remove(); compute();"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            document.getElementById('sgpaList').appendChild(div);
+        }
+
+        function pushCGPA(name = '') {
+            const div = document.createElement('div');
+            div.className = 'entry-row row-cgpa';
+            div.innerHTML = `
+                <input type="text" placeholder="Semester" value="${name}">
+                <input type="number" class="input-mini v-cr" placeholder="Cr" oninput="compute()">
+                <input type="number" class="input-mini v-gp" placeholder="GPA" step="0.01" oninput="compute()">
+                <button class="btn-del" onclick="this.parentElement.remove(); compute();"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            document.getElementById('cgpaList').appendChild(div);
+        }
+
+        function pushMarks(name = '') {
+            const div = document.createElement('div');
+            div.className = 'entry-row row-marks';
+            div.innerHTML = `
+                <input type="text" placeholder="Task" value="${name}">
+                <input type="number" class="input-mini v-wt" placeholder="Wgt%" oninput="compute()">
+                <input type="number" class="input-mini v-sc" placeholder="Scr" oninput="compute()">
+                <button class="btn-del" onclick="this.parentElement.remove(); compute();"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            document.getElementById('marksList').appendChild(div);
+        }
+
+        function compute() {
+            if (mode === 'sgpa') {
+                let p = 0, c = 0;
+                document.querySelectorAll('.row-sgpa').forEach(r => {
+                    const cr = parseFloat(r.querySelector('.v-cr').value) || 0;
+                    const gr = r.querySelector('.v-gr').value;
+                    if (gr && cr > 0) { p += grades[gr] * cr; c += cr; }
+                });
+                refreshUI(c > 0 ? (p/c).toFixed(2) : '0.00', 'Current SGPA', c, 'Credits', p.toFixed(1), 'Points');
+            } else if (mode === 'cgpa') {
+                let p = 0, c = 0;
+                document.querySelectorAll('.row-cgpa').forEach(r => {
+                    const cr = parseFloat(r.querySelector('.v-cr').value) || 0;
+                    const gp = parseFloat(r.querySelector('.v-gp').value) || 0;
+                    if (gp > 0 && cr > 0) { p += gp * cr; c += cr; }
+                });
+                refreshUI(c > 0 ? (p/c).toFixed(2) : '0.00', 'Cumulative GPA', c, 'Credits', p.toFixed(1), 'Total Pts');
+            } else {
+                let tm = 0, tw = 0;
+                document.querySelectorAll('.row-marks').forEach(r => {
+                    const w = parseFloat(r.querySelector('.v-wt').value) || 0;
+                    const s = parseFloat(r.querySelector('.v-sc').value) || 0;
+                    if (w > 0 && s >= 0) { tm += (s * w) / 100; tw += w; }
+                });
+                refreshUI(tm.toFixed(1) + '<span style="font-size:2.5rem">%</span>', 'Final Score', tw.toFixed(1) + '%', 'Weight', document.querySelectorAll('.row-marks').length, 'Items');
+            }
+        }
+
+        function refreshUI(vM, lM, v1, l1, v2, l2) {
+            document.getElementById('valMain').innerHTML = vM;
+            document.getElementById('lblMain').innerText = lM;
+            document.getElementById('val1').innerText = v1;
+            document.getElementById('lbl1').innerText = l1;
+            document.getElementById('val2').innerText = v2;
+            document.getElementById('lbl2').innerText = l2;
+        }
+
+        async function genCanvas() {
+            const t = document.getElementById('renderTarget');
+            return await html2canvas(t, {
+                backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(),
+                scale: 3,
+                useCORS: true,
+                logging: false
+            });
+        }
+
+        function exportImage() {
+            genCanvas().then(c => {
+                const a = document.createElement('a');
+                a.download = `GradeGali_${mode.toUpperCase()}.png`;
+                a.href = c.toDataURL('image/png');
+                a.click();
+            });
+        }
+
+        function shareResult() {
+            genCanvas().then(c => {
+                c.toBlob(async blob => {
+                    const f = new File([blob], `GradeGali_${mode.toUpperCase()}.png`, { type: 'image/png' });
+                    const d = {
+                        title: 'GradeGali Result',
+                        text: 'Check out my academic performance calculated via GradeGali! Calculate yours at: gradegali.vercel.app',
+                        url: 'https://gradegali.vercel.app',
+                        files: [f]
+                    };
+                    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+                        try { await navigator.share(d); } 
+                        catch (e) { exportImage(); }
+                    } else {
+                        exportImage();
+                        setTimeout(() => {
+                            window.open(`https://wa.me/?text=${encodeURIComponent(d.text)}`, '_blank');
+                        }, 500);
+                    }
+                });
+            });
+        }
+
+        pushSGPA('Data Science'); pushSGPA('OOP');
+        pushCGPA('Sem 1'); pushCGPA('Sem 2');
+        pushMarks('Midterm'); pushMarks('Final');
+        compute();
+    </script>
+</body>
+</html>
